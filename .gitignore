@@ -1,0 +1,14 @@
+# Local environments and notebook checkpoints
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Downloaded source data and generated artifacts
+data/raw/
+data/processed/
+models/
+reports/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
