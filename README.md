@@ -40,9 +40,35 @@ jupyter lab
 
 Open `notebooks/Portuguese_Bank_Marketing_Prediction.ipynb` and run cells in order. The notebook will validate the expected raw-data path before analysis.
 
-## Planned evaluation
+## Evaluation
 
-The notebook will compare a simple baseline and at least two candidate classifiers using a stratified validation strategy. It will report class balance, precision, recall, F1 score, ROC-AUC, confusion matrix, and a model-comparison table. Results will only be recorded after execution.
+The notebook compares a baseline, logistic regression and a random forest. The model is chosen by five-fold stratified cross-validation on the training data, using PR-AUC because only 11.27% of customers subscribed. The final scores come from a 20% stratified test set.
+
+The main model excludes `duration` (known only after the call) and `campaign` (a final call count, unknown when the call list is made). It keeps `contact`, `month` and `day_of_week`, which the bank knows or chooses before dialling.
+
+## Results
+
+Test set of 8,236 customers, 928 of whom subscribed:
+
+| Model | PR-AUC | ROC-AUC | Precision | Recall | F1 | Accuracy |
+|---|---|---|---|---|---|---|
+| Baseline (always the average rate) | 0.113 | 0.500 | 0.000 | 0.000 | 0.000 | 0.887 |
+| Logistic regression | 0.451 | 0.801 | 0.452 | 0.578 | 0.507 | 0.874 |
+| **Random forest (selected)** | **0.479** | **0.809** | **0.480** | **0.581** | **0.526** | **0.882** |
+
+Precision, recall, F1 and accuracy use a cut-off chosen on the training data. Random forest confusion matrix:
+
+| | Model: do not prioritise | Model: call first |
+|---|---|---|
+| Did not subscribe | 6,725 | 583 |
+| Subscribed | 389 | 539 |
+
+- **Benefit:** the best-scored 20% of customers contain 66% of subscribers, a rate 3.3 times the average.
+- **Expect less on a new campaign:** when trained on earlier calls and tested on later ones, the top 20% subscribed at 1.8 to 2.0 times the average rate.
+- **Main limitation:** within a single month, ROC-AUC falls to 0.577. Much of the score comes from recognising good periods, not good customers.
+- **Effect of `duration`:** adding it would raise cross-validated PR-AUC from 0.465 to 0.647, but it cannot be used before a call.
+
+The notebook ends with the marketing recommendations, and the challenges, decisions and reasons.
 
 ## Delivery scope
 
